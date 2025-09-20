@@ -1,0 +1,77 @@
+-- =========================================
+-- Modded Ore Mining with Original Movement
+-- =========================================
+
+local turtle = turtle
+
+-- Function to check if a block is an ore or gem (modded ores included)
+local function is_ore(block)
+    if not block or not block.name then return false end
+    local name = block.name:lower()
+    return name:find("ore") or name:find("gem")
+end
+
+-- Safe dig forward
+local function dig_block()
+    if turtle.detect() then
+        local ok, block = turtle.inspect()
+        if ok and is_ore(block) then
+            turtle.dig()
+        end
+    end
+end
+
+-- Safe dig down
+local function dig_block_down()
+    if turtle.detectDown() then
+        local ok, block = turtle.inspectDown()
+        if ok and is_ore(block) then
+            turtle.digDown()
+        end
+    end
+end
+
+-- Safe movement functions
+local function safe_forward()
+    if turtle.detect() then turtle.dig() end
+    turtle.forward()
+end
+
+local function safe_down()
+    if turtle.detectDown() then turtle.digDown() end
+    turtle.down()
+end
+
+-- Scan dimensions (adjust as needed)
+local scan_x, scan_y, scan_z = 16, 16, 16
+
+-- Main zig-zag 3D mining loop
+for y = 1, scan_y do
+    for z = 1, scan_z do
+        for x = 1, scan_x do
+            dig_block()
+            if x < scan_x then safe_forward() end
+        end
+
+        -- Move to next row
+        if z < scan_z then
+            if z % 2 == 1 then
+                turtle.turnRight()
+                safe_forward()
+                turtle.turnRight()
+            else
+                turtle.turnLeft()
+                safe_forward()
+                turtle.turnLeft()
+            end
+        end
+    end
+
+    -- Move down to next layer
+    if y < scan_y then
+        dig_block_down()
+        safe_down()
+    end
+end
+
+print("Mining complete!")
